@@ -1,5 +1,5 @@
 // 주제명: 우주선 운석 피하기
-// 주제설명: 운석을 피하며 별을 먹어 1,000점을 얻고, 벽에서 튕기는 운석과 최고 점수 기록을 추가한 게임
+// 주제설명: 체력 3으로 시작해 운석을 피하며 별을 먹어 1,000점을 얻고, 벽에서 튕기는 운석과 최고 점수 기록을 추가한 게임
 // 점수가 10,000점, 15,000점, 20,000점에 도달하면 난이도가 올라가고 운석 수가 늘고 낙하 속도가 빨라진다.
 // 학번: 2023111663
 // 이름: 박경민
@@ -113,8 +113,14 @@ function draw() {
       meteors[i].display();
 
       if (!gameOver && CheckHit(i)) {
-        gameOver = true;
-        stopGameAudio();
+        player.life--;
+        meteors[i].reset(-150, 1, 2);
+        if (player.life <= 0) {
+          gameOver = true;
+          stopGameAudio();
+        } else {
+          burstSound.play();
+        }
       }
     }
 
@@ -133,6 +139,8 @@ function draw() {
     text("최고 점수 : " + bestScore, 15, 50);
     fill(100, 220, 255);
     text("탄약 : " + ammo, 15, 75);
+    fill(255, 100, 100);
+    text("체력 : " + player.life, 15, 100);
     fill(255);
 
     textAlign(CENTER);
@@ -218,6 +226,7 @@ class Player {
     this.y = height * 0.8;
     this.size = 25;
     this.direction = 2;
+    this.life = 3;
   }
 
   move() {
@@ -253,6 +262,7 @@ class Player {
     this.x = width / 2;
     this.y = height * 0.8;
     this.direction = 2;
+    this.life = 3;
   }
 }
 
