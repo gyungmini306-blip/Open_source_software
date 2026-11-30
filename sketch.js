@@ -9,7 +9,6 @@
 
 let maxMeteors = 18;
 let meteorCount = 12;
-let c;
 
 let meteors = [];
 
@@ -25,12 +24,10 @@ let buttonWidth = 240, buttonHeight = 48;
 let playerImgs = [];
 let count = 0;
 let bullets = [], ammo = 0, ammoPerStar = 3;
-let meteorPoint = 100;
 
 let starX, starY;
-let starSize = 24;
 let starPoint = 1000;
-let starTime = 0, setTime = 4;
+let starTime = 0;
 
 let bgm, burstSound;
 let cosmosImg, bgY1, bgY2;
@@ -186,6 +183,9 @@ function StageChange() {
 }
 
 function StarProcess() {
+  let starSize = 24;
+  let setTime = 4;
+
   starTime += 1 / 60;
   if (starTime >= setTime) ResetStar();
 
@@ -312,6 +312,8 @@ class Meteor {
   }
 
   display() {
+    let c;
+
     if      (this.type == 0) c = color(180, 180, 180);
     else if (this.type == 1) c = color(140, 170, 200);
     else if (this.type == 2) c = color(190, 155, 130);
@@ -358,6 +360,8 @@ function Shoot() {
 }
 
 function BulletProcess() {
+  let meteorPoint = 100;
+
   for (let i = bullets.length - 1; i >= 0; i--) {
     bullets[i].move();
     bullets[i].display();
