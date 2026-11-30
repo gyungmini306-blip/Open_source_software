@@ -7,7 +7,6 @@
 
 //11주차 객체 리터럴 C언어의 구조체와 동일한 역할 변수를 엮은게 함수까지 엮음, 클래스 객체 들어감
 
-let maxMeteors = 18;
 let meteorCount = 12;
 
 let meteors = [];
@@ -18,11 +17,14 @@ let spaceBackground;
 let score = 0;
 let bestScore = 0;
 let stage = 1;
-let meteorRate = 1;
 let gameOver = false;
 let gameStarted = false;
-let buttonX = 130, buttonY = 185;
-let buttonWidth = 240, buttonHeight = 48;
+let startButton = {
+  x: 130,
+  y: 185,
+  width: 240,
+  height: 48
+};
 let count = 0;
 let bullets = [];
 
@@ -49,6 +51,7 @@ async function setup() {
   player = new Player(playerImgs);
   star = new Star();
 
+  let maxMeteors = 18;
   for (let i = 0; i < maxMeteors; i++) {
     meteors[i] = new Meteor(i);
 
@@ -73,12 +76,12 @@ function draw() {
     line(80, 240, 420, 240);
     noStroke();
     fill(45);
-    rect(buttonX, buttonY, buttonWidth, buttonHeight);
+    rect(startButton.x, startButton.y, startButton.width, startButton.height);
     fill(255);
-    if (mouseX >= buttonX && mouseX <= buttonX + buttonWidth &&
-        mouseY >= buttonY && mouseY <= buttonY + buttonHeight) {
+    if (mouseX >= startButton.x && mouseX <= startButton.x + startButton.width &&
+        mouseY >= startButton.y && mouseY <= startButton.y + startButton.height) {
       fill(255, 230, 80);
-      rect(buttonX, buttonY, buttonWidth, buttonHeight);
+      rect(startButton.x, startButton.y, startButton.width, startButton.height);
       fill(0);
     }
     textAlign(CENTER);
@@ -96,6 +99,7 @@ function draw() {
 
     player.display();
 
+    let meteorRate = 1 + (stage - 1) * 0.2;
     for (let i = 0; i < meteorCount; i++)
       meteors[i].move(meteorRate);
 
@@ -185,7 +189,6 @@ function StageChange() {
   else if (score < 20000) stage = 3;
   else                    stage = 4;
 
-  meteorRate = 1 + (stage - 1) * 0.2;
   meteorCount = 12 + (stage - 1) * 2;
 }
 
@@ -439,7 +442,7 @@ function keyPressed() {
 
     star.reset();
 
-    for (let i = 0; i < maxMeteors; i++) {
+    for (let i = 0; i < meteors.length; i++) {
       meteors[i].reset(-500, 0.5, 1);
     }
   }
@@ -447,8 +450,8 @@ function keyPressed() {
 
 function mousePressed() {
   if (mouseButton.left && gameStarted == false &&
-      mouseX >= buttonX && mouseX <= buttonX + buttonWidth &&
-      mouseY >= buttonY && mouseY <= buttonY + buttonHeight) {
+      mouseX >= startButton.x && mouseX <= startButton.x + startButton.width &&
+      mouseY >= startButton.y && mouseY <= startButton.y + startButton.height) {
     gameStarted = true;
     bgm.play();
   }
