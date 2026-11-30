@@ -13,6 +13,8 @@ let meteorCount = 12;
 let meteors = [];
 
 let player;
+let star;
+let spaceBackground;
 let score = 0;
 let bestScore = 0;
 let stage = 1;
@@ -21,16 +23,10 @@ let gameOver = false;
 let gameStarted = false;
 let buttonX = 130, buttonY = 185;
 let buttonWidth = 240, buttonHeight = 48;
-let playerImgs = [];
 let count = 0;
-let bullets = [], ammo = 0, ammoPerStar = 3;
-
-let starX, starY;
-let starPoint = 1000;
-let starTime = 0;
+let bullets = [];
 
 let bgm, burstSound;
-let cosmosImg, bgY1, bgY2;
 
 function stopGameAudio() {
   bgm.stop();
@@ -40,19 +36,18 @@ function stopGameAudio() {
 async function setup() {
   bgm = await loadSound('assets/sounds/latin.mp3');
   burstSound = await loadSound('assets/sounds/burst.mp3');
-  cosmosImg = await loadImage('assets/img/cosmos.jpg');
+  let cosmosImg = await loadImage('assets/img/cosmos.jpg');
 
+  let playerImgs = [];
   playerImgs[0] = await loadImage('assets/img/rocket0.png');
   playerImgs[1] = await loadImage('assets/img/rocket1.png');
   playerImgs[2] = await loadImage('assets/img/rocket2.png');
   playerImgs[3] = await loadImage('assets/img/rocket3.png');
 
   createCanvas(500, 500);
-  bgY1 = 0;
-  bgY2 = -height;
-
-  player = new Player();
-  ResetStar();
+  spaceBackground = new SpaceBackground(cosmosImg);
+  player = new Player(playerImgs);
+  star = new Star();
 
   for (let i = 0; i < maxMeteors; i++) {
     meteors[i] = new Meteor(i);
@@ -93,9 +88,9 @@ function draw() {
     textSize(16);
     text("방향키 : 이동 / Shift : 느리게 ", width / 2, height / 2 + 10);
     text("스페이스 : 발사 / R : 재시작", width / 2, height / 2 + 40);
-    text("별 : +" + starPoint + "점 / 탄약 +" + ammoPerStar, width / 2, height / 2 + 70);
+    text("별 : +" + star.point + "점 / 탄약 +" + player.ammoPerStar, width / 2, height / 2 + 70);
   } else if (!gameOver) {
-    BackgroundProcess();
+    spaceBackground.display();
     player.move();
     count++;
 
@@ -122,7 +117,7 @@ function draw() {
     }
 
     if (!gameOver) {
-      StarProcess();
+      star.process();
       score++;
       StageChange();
     }
@@ -135,7 +130,7 @@ function draw() {
     text("점수 : " + score + " / 단계 : " + stage, 15, 25);
     text("최고 점수 : " + bestScore, 15, 50);
     fill(100, 220, 255);
-    text("탄약 : " + ammo, 15, 75);
+    text("탄약 : " + player.ammo, 15, 75);
     fill(255, 100, 100);
     text("체력 : " + player.life, 15, 100);
     fill(255);
@@ -161,15 +156,27 @@ function draw() {
   }
 }
 
-function BackgroundProcess() {
-  imageMode(CORNER);
-  image(cosmosImg, 0, bgY1, width, height);
-  image(cosmosImg, 0, bgY2, width, height);
+class SpaceBackground {
+  constructor(img) {
+    this.img = img;
+    this.reset();
+  }
 
-  bgY1 += 1;
-  bgY2 += 1;
-  if (bgY1 >= height) bgY1 = bgY2 - height;
-  if (bgY2 >= height) bgY2 = bgY1 - height;
+  display() {
+    imageMode(CORNER);
+    image(this.img, 0, this.y1, width, height);
+    image(this.img, 0, this.y2, width, height);
+
+    this.y1 += 1;
+    this.y2 += 1;
+    if (this.y1 >= height) this.y1 = this.y2 - height;
+    if (this.y2 >= height) this.y2 = this.y1 - height;
+  }
+
+  reset() {
+    this.y1 = 0;
+    this.y2 = -height;
+  }
 }
 
 function StageChange() {
@@ -182,46 +189,56 @@ function StageChange() {
   meteorCount = 12 + (stage - 1) * 2;
 }
 
-function StarProcess() {
-  let starSize = 24;
-  let setTime = 4;
+class Star {
+  constructor() {
+    this.point = 1000;
+    this.reset();
+  }
 
-  starTime += 1 / 60;
-  if (starTime >= setTime) ResetStar();
+  process() {
+    let starSize = 24;
+    let setTime = 4;
 
-  let pos = map(starTime, 0, setTime, PI * 2, 0);
+    this.time += 1 / 60;
+    if (this.time >= setTime) this.reset();
 
-  noFill();
-  stroke(255, 230, 80);
-  arc(starX, starY, starSize + 16, starSize + 16,
-      0, pos);
+    let pos = map(this.time, 0, setTime, PI * 2, 0);
 
-  noStroke();
-  fill(255, 230, 80);
-  beginShape();
-  vertex(starX, starY - starSize / 2);
-  vertex(starX + starSize / 2, starY);
-  vertex(starX, starY + starSize / 2);
-  vertex(starX - starSize / 2, starY);
-  endShape(CLOSE);
+    noFill();
+    stroke(255, 230, 80);
+    arc(this.x, this.y, starSize + 16, starSize + 16,
+        0, pos);
 
-  let d = dist(player.x, player.y, starX, starY);
-  if (d < player.size / 2 + starSize / 2) {
-    score += starPoint;
-    ammo += ammoPerStar;
-    ResetStar();
+    noStroke();
+    fill(255, 230, 80);
+    beginShape();
+    vertex(this.x, this.y - starSize / 2);
+    vertex(this.x + starSize / 2, this.y);
+    vertex(this.x, this.y + starSize / 2);
+    vertex(this.x - starSize / 2, this.y);
+    endShape(CLOSE);
+
+    let d = dist(player.x, player.y, this.x, this.y);
+    if (d < player.size / 2 + starSize / 2) {
+      score += this.point;
+      player.ammo += player.ammoPerStar;
+      this.reset();
+    }
+  }
+
+  reset() {
+    this.time = 0;
+
+    this.x = random(100,width-100);
+    this.y = random(100,height-100);
   }
 }
 
-function ResetStar() {
-  starTime = 0;
-
-  starX = random(100,width-100);
-  starY = random(100,height-100);
-}
-
 class Player {
-  constructor() {
+  constructor(images) {
+    this.images = images;
+    this.ammo = 0;
+    this.ammoPerStar = 3;
     this.x = width / 2;
     this.y = height * 0.8;
     this.size = 25;
@@ -255,7 +272,7 @@ class Player {
 
   display() {
     imageMode(CENTER);
-    image(playerImgs[this.direction], this.x, this.y, this.size, this.size);
+    image(this.images[this.direction], this.x, this.y, this.size, this.size);
   }
 
   reset() {
@@ -263,6 +280,7 @@ class Player {
     this.y = height * 0.8;
     this.direction = 2;
     this.life = 3;
+    this.ammo = 0;
   }
 }
 
@@ -352,10 +370,10 @@ class Bullet {
 }
 
 function Shoot() {
-  if (ammo > 0) {
+  if (player.ammo > 0) {
     let bullet = new Bullet(player.x, player.y);
     bullets.push(bullet);
-    ammo--;
+    player.ammo--;
   }
 }
 
@@ -415,13 +433,11 @@ function keyPressed() {
     StageChange();
     count = 0;
     bullets = [];
-    ammo = 0;
-    bgY1 = 0;
-    bgY2 = -height;
+    spaceBackground.reset();
 
     player.reset();
 
-    ResetStar();
+    star.reset();
 
     for (let i = 0; i < maxMeteors; i++) {
       meteors[i].reset(-500, 0.5, 1);
